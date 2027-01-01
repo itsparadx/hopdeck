@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hopdeck"
+description = "All your SSH servers on one deck: a live terminal dashboard, one-word connect and commands on many hosts at once."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pratyush Singh" }]
+requires-python = ">=3.10"
+dynamic = ["version"]
+keywords = ["ssh", "servers", "devops", "tui", "cli"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = [
+    "keyring>=25",
+    "platformdirs>=4",
+    "rich>=14",
+    "textual>=8",
+    "typer>=0.20",
+]
+
+[project.scripts]
+hop = "hopdeck.cli:main"
+hopdeck = "hopdeck.cli:main"
+hopdeck-askpass = "hopdeck.askpass:main"
+
+[project.urls]
+Source = "https://github.com/itsparadx/hopdeck"
+Issues = "https://github.com/itsparadx/hopdeck/issues"
+
+[dependency-groups]
+dev = ["mypy>=1.18", "paramiko>=4", "pytest>=8", "pytest-asyncio>=1", "pytest-xdist>=3", "ruff>=0.14"]
+
+[tool.hatch.version]
+path = "src/hopdeck/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+pythonpath = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "PTH"]
+allowed-confusables = ["–"]
+ignore = [
+    "S603", # Commands are argument lists, never a shell string.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.mypy]
+strict = true
+packages = ["hopdeck"]
+mypy_path = "src"

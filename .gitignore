@@ -1,20 +1,15 @@
-# Python cache
 __pycache__/
 *.pyc
-
-# Virtual environments
-venv/
-env/
 .venv/
-menv
-
-# System files
-*.env
-*.json
-
-# Logs
-*.log
-
-# OS specific files
+venv/
+dist/
+build/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 .DS_Store
 Thumbs.db
+
+# Host lists from Nexa, Hopdeck's old name
+systems.json
