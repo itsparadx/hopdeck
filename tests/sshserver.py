@@ -120,15 +120,20 @@ class SSHServer:
         self._files = type("Files", (_Files,), {"root": files})
         self._socket = socket.create_server(("127.0.0.1", 0))
         self.port: int = self._socket.getsockname()[1]
+        # Look for close() often: Linux keeps accepting if a socket closes during accept().
+        self._socket.settimeout(0.05)
+        self._closing = threading.Event()
         self._transports: list[paramiko.Transport] = []
-        threading.Thread(target=self._serve, daemon=True).start()
+        self._thread = threading.Thread(target=self._serve, daemon=True)
+        self._thread.start()
 
     def _serve(self) -> None:
-        while True:
+        while not self._closing.is_set():
             try:
                 client, _ = self._socket.accept()
-            except OSError:
-                return
+            except TimeoutError:
+                continue
+            client.setblocking(True)
             threading.Thread(target=self._handle, args=(client,), daemon=True).start()
 
     def _handle(self, client: socket.socket) -> None:
@@ -142,6 +147,8 @@ class SSHServer:
             transport.close()
 
     def close(self) -> None:
+        self._closing.set()
+        self._thread.join()
         self._socket.close()
         for transport in self._transports:
             transport.close()
