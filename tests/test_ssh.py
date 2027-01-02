@@ -22,6 +22,12 @@ def make_private(path: Path) -> None:
         path.chmod(0o600)
 
 
+def permissions(path: Path) -> str:
+    if os.name != "nt":
+        return oct(path.stat().st_mode)
+    return subprocess.run(["icacls", str(path)], capture_output=True, text=True).stdout
+
+
 def test_running_a_command_with_a_saved_password(server, web):
     server.handler = lambda command: ("héllo\n", "careful\n", 3)
     result = ssh.run(web, "deploy --now")
@@ -38,7 +44,7 @@ def test_running_a_command_with_a_key(server, web, tmp_path):
     make_private(path)
     server.authorized_keys.append(key)
     result = ssh.run(replace(web, key=str(path), uses_password=False), "uptime")
-    assert result.ok, result
+    assert result.ok, f"{result.error}\n{result.stderr}\n{permissions(path)}"
     assert server.password_attempts == []
 
 
