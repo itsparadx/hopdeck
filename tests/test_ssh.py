@@ -16,8 +16,10 @@ from hopdeck.inventory import Host
 
 def make_private(path: Path) -> None:
     if os.name == "nt":
-        grant = ["/inheritance:r", "/grant:r", f"{getpass.getuser()}:F"]
-        subprocess.run(["icacls", str(path), *grant], check=True, capture_output=True)
+        only_me = ["/inheritance:r", "/grant:r", f"{getpass.getuser()}:F"]
+        # Python may also add "OWNER RIGHTS" to the file itself, which Windows' ssh refuses.
+        only_me += ["/remove:g", "*S-1-3-4"]
+        subprocess.run(["icacls", str(path), *only_me], check=True, capture_output=True)
     else:
         path.chmod(0o600)
 
